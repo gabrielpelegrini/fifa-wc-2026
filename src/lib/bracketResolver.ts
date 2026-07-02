@@ -196,19 +196,21 @@ export function resolveBracket(
 
   // Third place - losers of SF (not winners)
   // FIX: use BRACKET_CONFIG IDs instead of sf[0]/sf[1] array indexing
-  const sf01Result = knockoutResults.get('SF-01');
-  const sf02Result = knockoutResults.get('SF-02');
-  const thirdPlaceResult = knockoutResults.get('3RD');
+  const thirdFeederHome = BRACKET_CONFIG.third_place.feederHome;
+  const thirdFeederAway = BRACKET_CONFIG.third_place.feederAway;
+  const sf01Result = knockoutResults.get(thirdFeederHome);
+  const sf02Result = knockoutResults.get(thirdFeederAway);
+  const thirdPlaceResult = knockoutResults.get(BRACKET_CONFIG.third_place.id);
   let thirdHomeTeam: string | null = null;
   let thirdAwayTeam: string | null = null;
   // 3rd place: home = loser of SF-01, away = loser of SF-02
-  if (sf01Result && getWinner(sf01Result, 'SF-01')) {
-    const loser = getWinner(sf01Result, 'SF-01') === 'home' ? 'away' : 'home';
-    thirdHomeTeam = getTeamFromMatch('SF-01', loser, sf);
+  if (sf01Result && getWinner(sf01Result, thirdFeederHome)) {
+    const loser = getWinner(sf01Result, thirdFeederHome) === 'home' ? 'away' : 'home';
+    thirdHomeTeam = getTeamFromMatch(thirdFeederHome, loser, sf);
   }
-  if (sf02Result && getWinner(sf02Result, 'SF-02')) {
-    const loser = getWinner(sf02Result, 'SF-02') === 'home' ? 'away' : 'home';
-    thirdAwayTeam = getTeamFromMatch('SF-02', loser, sf);
+  if (sf02Result && getWinner(sf02Result, thirdFeederAway)) {
+    const loser = getWinner(sf02Result, thirdFeederAway) === 'home' ? 'away' : 'home';
+    thirdAwayTeam = getTeamFromMatch(thirdFeederAway, loser, sf);
   }
 
   const thirdPlaceOverride = espnTeamsOverride?.[BRACKET_CONFIG.third_place.id];
@@ -232,14 +234,18 @@ export function resolveBracket(
 
   // Final - winners of SF
   // FIX: use BRACKET_CONFIG IDs instead of sf[0]/sf[1] array indexing
-  const finalResult = knockoutResults.get('FINAL');
+  const finalFeederHome = BRACKET_CONFIG.final.feederHome;
+  const finalFeederAway = BRACKET_CONFIG.final.feederAway;
+  const sf01FinalResult = knockoutResults.get(finalFeederHome);
+  const sf02FinalResult = knockoutResults.get(finalFeederAway);
+  const finalResult = knockoutResults.get(BRACKET_CONFIG.final.id);
   let finalHomeTeam: string | null = null;
   let finalAwayTeam: string | null = null;
-  if (sf01Result && getWinner(sf01Result, 'SF-01')) {
-    finalHomeTeam = getTeamFromMatch('SF-01', getWinner(sf01Result, 'SF-01')!, sf);
+  if (sf01FinalResult && getWinner(sf01FinalResult, finalFeederHome)) {
+    finalHomeTeam = getTeamFromMatch(finalFeederHome, getWinner(sf01FinalResult, finalFeederHome)!, sf);
   }
-  if (sf02Result && getWinner(sf02Result, 'SF-02')) {
-    finalAwayTeam = getTeamFromMatch('SF-02', getWinner(sf02Result, 'SF-02')!, sf);
+  if (sf02FinalResult && getWinner(sf02FinalResult, finalFeederAway)) {
+    finalAwayTeam = getTeamFromMatch(finalFeederAway, getWinner(sf02FinalResult, finalFeederAway)!, sf);
   }
 
   const finalOverride = espnTeamsOverride?.[BRACKET_CONFIG.final.id];
