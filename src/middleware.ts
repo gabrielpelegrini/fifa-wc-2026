@@ -5,13 +5,17 @@ import type { NextRequest } from 'next/server';
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT_WINDOW = 60_000; // 1 minute
 const RATE_LIMIT_MAX = 30; // 30 requests per minute per IP (generous for polling)
+const CLEANUP_INTERVAL = 10_000; // 10 seconds
+
+let lastCleanup = Date.now();
 
 function checkRateLimit(ip: string): boolean {
   const now = Date.now();
 
   // Clean up occasionally during requests instead of using setInterval
   // which causes memory leaks in serverless edge environments
-  if (Math.random() < 0.01) {
+  if (now - lastCleanup > CLEANUP_INTERVAL) {
+    lastCleanup = now;
     for (const [key, entry] of rateLimitMap.entries()) {
       if (now > entry.resetAt) rateLimitMap.delete(key);
     }
