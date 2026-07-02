@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect, useRef } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useWorldCupStore } from '@/store/worldCupStore';
 import { useLiveScores } from '@/hooks/useLiveScores';
 import { getTeamName } from '@/lib/standings';
@@ -66,7 +67,22 @@ function AnimatedScore({ score }: { score: number }) {
 }
 
 export default function LiveTab() {
-  const { matches, timezone, liveMatches, rawKnockoutEvents, refreshNow, lastError } = useWorldCupStore();
+  // ⚡ Bolt Optimization: Use useShallow selector to prevent re-renders when unrelated store properties update
+  const {
+    matches,
+    timezone,
+    liveMatches,
+    rawKnockoutEvents,
+    refreshNow,
+    lastError,
+  } = useWorldCupStore(useShallow(state => ({
+    matches: state.matches,
+    timezone: state.timezone,
+    liveMatches: state.liveMatches,
+    rawKnockoutEvents: state.rawKnockoutEvents,
+    refreshNow: state.refreshNow,
+    lastError: state.lastError,
+  })));
   const { poll, lastPollTime, fastMode, toggleFastMode, isRefreshing } = useLiveScores();
   const [initialLoading, setInitialLoading] = useState(true);
   const share = useShareResult();

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useWorldCupStore } from '@/store/worldCupStore';
 import { getTeamName } from '@/lib/standings';
 import { getSlotLabel } from '@/lib/bracketResolver';
@@ -42,7 +43,20 @@ const SUB_TABS = [
 ] as const;
 
 export default function KnockoutBracket() {
-  const { bracket, knockoutResults, knockoutLiveInfo, liveMatches, espnBracketTeams } = useWorldCupStore();
+  // ⚡ Bolt Optimization: Use useShallow selector to prevent re-renders when unrelated store properties update
+  const {
+    bracket,
+    knockoutResults,
+    knockoutLiveInfo,
+    liveMatches,
+    espnBracketTeams,
+  } = useWorldCupStore(useShallow(state => ({
+    bracket: state.bracket,
+    knockoutResults: state.knockoutResults,
+    knockoutLiveInfo: state.knockoutLiveInfo,
+    liveMatches: state.liveMatches,
+    espnBracketTeams: state.espnBracketTeams,
+  })));
   const [subTab, setSubTab] = useState<string>('bracket');
 
   // Enrich matches with live info

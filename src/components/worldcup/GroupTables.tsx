@@ -1,5 +1,6 @@
 'use client';
 
+import { useShallow } from 'zustand/react/shallow';
 import { useWorldCupStore } from '@/store/worldCupStore';
 import { getTeamName, isPlaceholder } from '@/lib/standings';
 import FlagIcon from './FlagIcon';
@@ -8,7 +9,14 @@ import { TEAMS } from '@/data/worldcup';
 import { useFavorites, ShareButton, TopScorersPanel, FavoritesPanel } from './Engagement';
 
 export default function GroupTables() {
-  const { allStandings, thirdPlaceRanking } = useWorldCupStore();
+  // ⚡ Bolt Optimization: Use useShallow selector to prevent re-renders when unrelated store properties update
+  const {
+    allStandings,
+    thirdPlaceRanking,
+  } = useWorldCupStore(useShallow(state => ({
+    allStandings: state.allStandings,
+    thirdPlaceRanking: state.thirdPlaceRanking,
+  })));
   const { favorites, isFavorite, toggle, loaded } = useFavorites();
 
   return (

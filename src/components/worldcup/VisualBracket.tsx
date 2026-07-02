@@ -1,4 +1,5 @@
 'use client';
+import { useShallow } from 'zustand/react/shallow';
 
 import { useMemo } from 'react';
 import {
@@ -779,7 +780,20 @@ function MobileBracket(data: {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 export default function VisualBracket() {
-  const { bracket, knockoutLiveInfo, liveMatches, espnBracketTeams, timezone } = useWorldCupStore();
+  // ⚡ Bolt Optimization: Use useShallow selector to prevent re-renders when unrelated store properties update
+  const {
+    bracket,
+    knockoutLiveInfo,
+    liveMatches,
+    espnBracketTeams,
+    timezone,
+  } = useWorldCupStore(useShallow(state => ({
+    bracket: state.bracket,
+    knockoutLiveInfo: state.knockoutLiveInfo,
+    liveMatches: state.liveMatches,
+    espnBracketTeams: state.espnBracketTeams,
+    timezone: state.timezone,
+  })));
 
   const data = useMemo(() => {
     if (!bracket) return null;

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useCallback } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useWorldCupStore } from '@/store/worldCupStore';
 import { TEAMS, GROUPS } from '@/data/worldcup';
 import { getTeamName } from '@/lib/standings';
@@ -37,12 +38,28 @@ interface CalendarMatch {
 }
 
 export default function Calendar() {
+  // ⚡ Bolt Optimization: Use useShallow selector to prevent re-renders when unrelated store properties update
   const {
-    matches, timezone,
-    filterGroup, filterTeam, filterRound,
-    setFilterGroup, setFilterTeam, setFilterRound,
+    matches,
+    timezone,
+    filterGroup,
+    filterTeam,
+    filterRound,
+    setFilterGroup,
+    setFilterTeam,
+    setFilterRound,
     rawKnockoutEvents,
-  } = useWorldCupStore();
+  } = useWorldCupStore(useShallow(state => ({
+    matches: state.matches,
+    timezone: state.timezone,
+    filterGroup: state.filterGroup,
+    filterTeam: state.filterTeam,
+    filterRound: state.filterRound,
+    setFilterGroup: state.setFilterGroup,
+    setFilterTeam: state.setFilterTeam,
+    setFilterRound: state.setFilterRound,
+    rawKnockoutEvents: state.rawKnockoutEvents,
+  })));
 
   // Build unified match list: group + knockout
   const allMatches = useMemo((): CalendarMatch[] => {
