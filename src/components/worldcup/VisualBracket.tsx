@@ -249,6 +249,62 @@ function ConnectorLines({
 // MATCH CARD (DESKTOP)
 // ═══════════════════════════════════════════════════════════════════════════════
 
+function TeamRow({
+  teamId,
+  label,
+  score,
+  isWinner,
+  isLive,
+  isFinished,
+  isFinal,
+  hasScore,
+}: {
+  teamId: string | null | undefined;
+  label: string;
+  score: number | null | undefined;
+  isWinner: boolean;
+  isLive: boolean;
+  isFinished: boolean;
+  isFinal: boolean;
+  hasScore: boolean;
+}) {
+  return (
+    <div className="flex items-center gap-2" style={{ height: isFinal ? 28 : 24 }}>
+      {teamId ? (
+        <FlagIcon teamId={teamId} size={isFinal ? 26 : 22} />
+      ) : (
+        <div className="w-[22px] h-[22px] flex-shrink-0 rounded bg-muted flex items-center justify-center">
+          <span className="text-xs text-muted-foreground font-bold">?</span>
+        </div>
+      )}
+      <span
+        className={cn(
+          'flex-1 truncate leading-tight',
+          isFinal ? 'text-sm' : 'text-[13px]',
+          isFinished && isWinner && 'text-fifa-green font-bold',
+          !isFinished && teamId && 'text-foreground font-semibold',
+          !teamId && 'text-muted-foreground italic text-xs',
+          isLive && teamId && 'text-white',
+        )}
+      >
+        {label}
+      </span>
+      {hasScore && (
+        <span
+          className={cn(
+            'font-bold tabular-nums min-w-[18px] text-right',
+            isFinal ? 'text-base' : 'text-[13px]',
+            isFinished && isWinner && 'text-fifa-green',
+            isLive && 'text-white',
+          )}
+        >
+          {score}
+        </span>
+      )}
+    </div>
+  );
+}
+
 function MatchCard({ match, isFinal = false }: { match: MatchDisplay; isFinal?: boolean }) {
   const hasScore = match.homeScore !== null && match.awayScore !== null;
   const isLive = match.status === 'live';
@@ -275,77 +331,31 @@ function MatchCard({ match, isFinal = false }: { match: MatchDisplay; isFinal?: 
       )}
     >
       {/* Home team row */}
-      <div className="flex items-center gap-2" style={{ height: isFinal ? 28 : 24 }}>
-        {match.homeTeamId ? (
-          <FlagIcon teamId={match.homeTeamId} size={isFinal ? 26 : 22} />
-        ) : (
-          <div className="w-[22px] h-[22px] flex-shrink-0 rounded bg-muted flex items-center justify-center">
-            <span className="text-xs text-muted-foreground font-bold">?</span>
-          </div>
-        )}
-        <span
-          className={cn(
-            'flex-1 truncate leading-tight',
-            isFinal ? 'text-sm' : 'text-[13px]',
-            isFinished && homeWinner && 'text-fifa-green font-bold',
-            !isFinished && match.homeTeamId && 'text-foreground font-semibold',
-            !match.homeTeamId && 'text-muted-foreground italic text-xs',
-            isLive && match.homeTeamId && 'text-white',
-          )}
-        >
-          {match.homeLabel}
-        </span>
-        {hasScore && (
-          <span
-            className={cn(
-              'font-bold tabular-nums min-w-[18px] text-right',
-              isFinal ? 'text-base' : 'text-[13px]',
-              isFinished && homeWinner && 'text-fifa-green',
-              isLive && 'text-white',
-            )}
-          >
-            {match.homeScore}
-          </span>
-        )}
-      </div>
+      <TeamRow
+        teamId={match.homeTeamId}
+        label={match.homeLabel}
+        score={match.homeScore}
+        isWinner={homeWinner}
+        isLive={isLive}
+        isFinished={isFinished}
+        isFinal={isFinal}
+        hasScore={hasScore}
+      />
 
       {/* Divider */}
       <div className="border-t border-border/30 my-0.5" />
 
       {/* Away team row */}
-      <div className="flex items-center gap-2" style={{ height: isFinal ? 28 : 24 }}>
-        {match.awayTeamId ? (
-          <FlagIcon teamId={match.awayTeamId} size={isFinal ? 26 : 22} />
-        ) : (
-          <div className="w-[22px] h-[22px] flex-shrink-0 rounded bg-muted flex items-center justify-center">
-            <span className="text-xs text-muted-foreground font-bold">?</span>
-          </div>
-        )}
-        <span
-          className={cn(
-            'flex-1 truncate leading-tight',
-            isFinal ? 'text-sm' : 'text-[13px]',
-            isFinished && awayWinner && 'text-fifa-green font-bold',
-            !isFinished && match.awayTeamId && 'text-foreground font-semibold',
-            !match.awayTeamId && 'text-muted-foreground italic text-xs',
-            isLive && match.awayTeamId && 'text-white',
-          )}
-        >
-          {match.awayLabel}
-        </span>
-        {hasScore && (
-          <span
-            className={cn(
-              'font-bold tabular-nums min-w-[18px] text-right',
-              isFinal ? 'text-base' : 'text-[13px]',
-              isFinished && awayWinner && 'text-fifa-green',
-              isLive && 'text-white',
-            )}
-          >
-            {match.awayScore}
-          </span>
-        )}
-      </div>
+      <TeamRow
+        teamId={match.awayTeamId}
+        label={match.awayLabel}
+        score={match.awayScore}
+        isWinner={awayWinner}
+        isLive={isLive}
+        isFinished={isFinished}
+        isFinal={isFinal}
+        hasScore={hasScore}
+      />
 
       {/* Status indicators */}
       {isLive && (
