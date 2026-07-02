@@ -3,6 +3,7 @@ import { GROUP_MATCHES } from '@/data/worldcup';
 import { ESPN_TO_TEAM, extractGroup } from '@/lib/espnMapping';
 import { classifyESPNStatus } from '@/lib/espnStatus';
 import type { ESPNMatchScore, RawKnockoutEvent } from '@/data/types';
+import { z } from 'zod';
 
 // ── Types ──────────────────────────────────────────────────────────────
 
@@ -121,12 +122,24 @@ async function fetchAllDatesBatched(dates: string[], signal?: AbortSignal): Prom
 
 // ── Main GET handler ───────────────────────────────────────────────────
 
+const searchParamsSchema = z.object({
+  _refresh: z.string().optional(),
+}).strict();
+
 export async function GET(request: Request) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25000); // 25s timeout (all group + knockout dates)
 
   try {
     const { searchParams } = new URL(request.url);
+    const parsedParams = searchParamsSchema.safeParse(Object.fromEntries(searchParams));
+
+    if (!parsedParams.success) {
+      return NextResponse.json({ error: 'Invalid parameters' }, { status: 400 });
+    }
+
+    // Extracted validated data
+    const validatedParams = parsedParams.data;
 
     // Smart date list: dynamic window + last 3 group dates (avoids 27-date timeout)
     const ALL_DATES = buildFetchDates();
