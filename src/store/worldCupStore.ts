@@ -338,7 +338,12 @@ export const useWorldCupStore = create<WorldCupState>((set, get) => {
       // Build date-indexed list for non-R32 fallback matching
       const dateToUnmatched = new Map<string, Array<{ id: string; homeTeam: string | null; awayTeam: string | null; date: string }>>();
       for (const entry of allEntries) {
-        if (matchedIds.has(entry.id)) continue;
+        if (matchedIds.has(entry.id)) {
+          if (entry.homeTeam && entry.awayTeam) {
+            espnBracketTeams[entry.id] = { homeTeam: entry.homeTeam, awayTeam: entry.awayTeam };
+          }
+          continue;
+        }
         if (!entry.date) continue;
         const arr = dateToUnmatched.get(entry.date) || [];
         arr.push(entry);
@@ -511,13 +516,6 @@ export const useWorldCupStore = create<WorldCupState>((set, get) => {
               penaltyHome: penH, penaltyAway: penA,
             });
           }
-        }
-      }
-
-      // Also store confirmed teams for entries matched in the main loop
-      for (const entry of allEntries) {
-        if (matchedIds.has(entry.id) && entry.homeTeam && entry.awayTeam) {
-          espnBracketTeams[entry.id] = { homeTeam: entry.homeTeam, awayTeam: entry.awayTeam };
         }
       }
 
