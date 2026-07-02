@@ -34,6 +34,23 @@ interface EventSummary {
   }>;
 }
 
+interface ESPNParticipant {
+  athlete?: {
+    id?: string | number;
+    displayName?: string;
+  };
+}
+
+interface ESPNKeyEvent {
+  type?: { text?: string; type?: string };
+  team?: { id?: string | number; displayName?: string; abbreviation?: string };
+  participants?: ESPNParticipant[];
+  clock?: { displayValue?: string };
+  scoringPlay?: boolean;
+  text?: string;
+  shortText?: string;
+}
+
 // ── ESPN API helpers ───────────────────────────────────────────────────
 
 async function fetchScoreboard(dates: string[], signal?: AbortSignal) {
@@ -84,10 +101,10 @@ async function fetchSummary(eventId: string, signal?: AbortSignal): Promise<Even
       homeScore: parseInt(hc.score, 10) || 0,
       awayScore: parseInt(ac.score, 10) || 0,
       status: comp.status?.type?.name ?? '',
-      keyEvents: (d.keyEvents ?? []).map((ev: any) => ({
+      keyEvents: (d.keyEvents ?? []).map((ev: ESPNKeyEvent) => ({
         type: { text: ev.type?.text ?? '', type: ev.type?.type ?? '' },
         team: { id: String(ev.team?.id ?? ''), displayName: ev.team?.displayName ?? '', abbreviation: ev.team?.abbreviation ?? '' },
-        participants: (ev.participants ?? []).map((p: any) => ({
+        participants: (ev.participants ?? []).map((p: ESPNParticipant) => ({
           athlete: { id: String(p.athlete?.id ?? ''), displayName: p.athlete?.displayName ?? '' },
         })),
         clock: { displayValue: ev.clock?.displayValue ?? '' },
