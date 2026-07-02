@@ -1,5 +1,6 @@
 'use client';
 
+import { useShallow } from 'zustand/react/shallow';
 import { useWorldCupStore } from '@/store/worldCupStore';
 import { cn } from '@/lib/utils';
 import { Calendar, Trophy, GitBranch, Moon, Sun, Radio, RefreshCw, LayoutGrid, BarChart3 } from 'lucide-react';
@@ -15,10 +16,26 @@ const TABS = [
 ];
 
 export default function Navigation() {
+  // ⚡ Bolt Optimization: Use useShallow selector to prevent re-renders when unrelated store properties update
   const {
-    activeTab, setActiveTab, timezone, setTimezone,
-    liveMatches, lastPollTime, isRefreshing, refreshNow,
-  } = useWorldCupStore();
+    activeTab,
+    setActiveTab,
+    timezone,
+    setTimezone,
+    liveMatches,
+    lastPollTime,
+    isRefreshing,
+    refreshNow,
+  } = useWorldCupStore(useShallow(state => ({
+    activeTab: state.activeTab,
+    setActiveTab: state.setActiveTab,
+    timezone: state.timezone,
+    setTimezone: state.setTimezone,
+    liveMatches: state.liveMatches,
+    lastPollTime: state.lastPollTime,
+    isRefreshing: state.isRefreshing,
+    refreshNow: state.refreshNow,
+  })));
   const { theme, setTheme, resolvedTheme } = useTheme();
   const liveCount = Object.keys(liveMatches).length;
 

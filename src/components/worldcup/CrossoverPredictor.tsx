@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useWorldCupStore } from '@/store/worldCupStore';
 import { TEAMS, BRACKET_CONFIG } from '@/data/worldcup';
 import { getTeamName } from '@/lib/standings';
@@ -8,7 +9,14 @@ import { getCrossoverPath, getSlotLabel } from '@/lib/bracketResolver';
 import FlagIcon from './FlagIcon';
 
 export default function CrossoverPredictor() {
-  const { allStandings, thirdPlaceRanking } = useWorldCupStore();
+  // ⚡ Bolt Optimization: Use useShallow selector to prevent re-renders when unrelated store properties update
+  const {
+    allStandings,
+    thirdPlaceRanking,
+  } = useWorldCupStore(useShallow(state => ({
+    allStandings: state.allStandings,
+    thirdPlaceRanking: state.thirdPlaceRanking,
+  })));
   const [selectedTeam, setSelectedTeam] = useState<string>('brazil');
 
   const realTeams = Object.entries(TEAMS)
