@@ -42,8 +42,7 @@ export function middleware(request: NextRequest) {
 
   // Rate limiting (only for API routes)
   if (request.nextUrl.pathname.startsWith('/api/')) {
-    // Note: in a real environment relying just on x-forwarded-for without validation is spoofable.
-    const ip = (request as any).ip || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    const ip = (request as any).ip ?? 'unknown';
     if (!checkRateLimit(ip)) {
       return new NextResponse(JSON.stringify({ error: 'Rate limit exceeded' }), {
         status: 429,
