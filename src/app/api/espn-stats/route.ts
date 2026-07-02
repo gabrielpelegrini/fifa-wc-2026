@@ -244,7 +244,6 @@ export async function GET(request: Request) {
       },
     });
   } catch (error) {
-    console.error(`[espn-stats] error:`, error);
     const msg = (error as Error)?.name === 'AbortError'
       ? 'Timeout aggregating stats'
       : 'Error fetching stats';
