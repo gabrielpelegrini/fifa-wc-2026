@@ -273,6 +273,24 @@ export function getSlotLabel(slot: string): string {
   return getThirdPlacePoolLabel(slot);
 }
 
+// Precomputed maps for O(1) lookups in getCrossoverPath
+const r32SlotToMatch = new Map<string, typeof BRACKET_CONFIG.r32[number]>();
+BRACKET_CONFIG.r32.forEach(m => {
+  r32SlotToMatch.set(m.homeSlot, m);
+  r32SlotToMatch.set(m.awaySlot, m);
+});
+
+const matchToNextRound = new Map<string, string>();
+const populateNextRound = (round: readonly { id: string; feederHome: string; feederAway: string }[]) => {
+  round.forEach(m => {
+    matchToNextRound.set(m.feederHome, m.id);
+    matchToNextRound.set(m.feederAway, m.id);
+  });
+};
+populateNextRound(BRACKET_CONFIG.r16);
+populateNextRound(BRACKET_CONFIG.qf);
+populateNextRound(BRACKET_CONFIG.sf);
+
 /**
  * For crossover prediction: given a team and group position,
  * return the R32 match they would play in and their potential path.
@@ -283,9 +301,7 @@ export function getCrossoverPath(
   position: 1 | 2 | 3,
 ): { r32MatchId: string; r32Slot: string; opponentSlot: string; path: string[] } | null {
   const slotKey = `${position}${groupId}`;
-  const match = BRACKET_CONFIG.r32.find(
-    m => m.homeSlot === slotKey || m.awaySlot === slotKey
-  );
+  const match = r32SlotToMatch.get(slotKey);
 
   if (!match) {
     // If position is 3, they might not qualify
@@ -297,21 +313,15 @@ export function getCrossoverPath(
 
   // Build path
   const path: string[] = [];
-  const r16Match = BRACKET_CONFIG.r16.find(
-    m => m.feederHome === match.id || m.feederAway === match.id
-  );
-  if (r16Match) {
-    path.push(r16Match.id);
-    const qfMatch = BRACKET_CONFIG.qf.find(
-      m => m.feederHome === r16Match.id || m.feederAway === r16Match.id
-    );
-    if (qfMatch) {
-      path.push(qfMatch.id);
-      const sfMatch = BRACKET_CONFIG.sf.find(
-        m => m.feederHome === qfMatch.id || m.feederAway === qfMatch.id
-      );
-      if (sfMatch) {
-        path.push(sfMatch.id);
+  const r16MatchId = matchToNextRound.get(match.id);
+  if (r16MatchId) {
+    path.push(r16MatchId);
+    const qfMatchId = matchToNextRound.get(r16MatchId);
+    if (qfMatchId) {
+      path.push(qfMatchId);
+      const sfMatchId = matchToNextRound.get(qfMatchId);
+      if (sfMatchId) {
+        path.push(sfMatchId);
         path.push('FINAL');
       }
     }
