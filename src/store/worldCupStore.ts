@@ -340,9 +340,12 @@ export const useWorldCupStore = create<WorldCupState>((set, get) => {
       for (const entry of allEntries) {
         if (matchedIds.has(entry.id)) continue;
         if (!entry.date) continue;
-        const arr = dateToUnmatched.get(entry.date) || [];
-        arr.push(entry);
-        dateToUnmatched.set(entry.date, arr);
+        const arr = dateToUnmatched.get(entry.date);
+        if (arr) {
+          arr.push(entry);
+        } else {
+          dateToUnmatched.set(entry.date, [entry]);
+        }
       }
 
       // Build teamId → slotKey map from current standings
