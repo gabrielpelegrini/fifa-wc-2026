@@ -1,0 +1,3 @@
+## 2024-05-24 - Accessible Labels for UI Controls
+**Learning:** Adding visible text that is dynamically hidden on small screens can lead to unlabelled buttons if aria-labels are missing. Furthermore, select inputs must always explicitly define what they control using `aria-label` or `<label>` so screen readers announce their function appropriately.
+**Action:** Always add explicit `aria-label` attributes to pagination controls, quick-select filters, and select components even when some visual text or tooltips are present, ensuring they have an accessible name across all breakpoints and devices.
