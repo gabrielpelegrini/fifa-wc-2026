@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { BarChart3, RefreshCw, TrendingUp, AlertTriangle } from 'lucide-react';
 
@@ -53,34 +53,38 @@ export default function StatsTab() {
 
   useEffect(() => { fetchStats(); }, [fetchStats]);
 
-  const tabConfig = SUBTABS.find(t => t.id === activeTab)!;
+  // ⚡ Bolt Optimization: Memoize the expensive sorting and filtering operations
+  // This prevents O(N log N) recalculation on every render (e.g. state changes unrelated to stats/activeTab)
+  const filtered = useMemo(() => {
+    const tabConfig = SUBTABS.find(t => t.id === activeTab)!;
 
-  const sorted = [...stats].sort((a, b) => {
-    const av = a[tabConfig.sortKey];
-    const bv = b[tabConfig.sortKey];
-    if (activeTab === 'cards') {
-      // Cards: red cards first, then yellow cards
-      if (b.redCards !== a.redCards) return b.redCards - a.redCards;
+    const sorted = [...stats].sort((a, b) => {
+      const av = a[tabConfig.sortKey];
+      const bv = b[tabConfig.sortKey];
+      if (activeTab === 'cards') {
+        // Cards: red cards first, then yellow cards
+        if (b.redCards !== a.redCards) return b.redCards - a.redCards;
+        return bv - av;
+      }
+      // Scorers: goals desc, then assists desc
+      // Assists: assists desc, then goals desc
+      if (activeTab === 'scorers') {
+        if (bv !== av) return bv - av;
+        return b.assists - a.assists;
+      }
+      if (activeTab === 'assists') {
+        if (bv !== av) return bv - av;
+        return b.goals - a.goals;
+      }
       return bv - av;
-    }
-    // Scorers: goals desc, then assists desc
-    // Assists: assists desc, then goals desc
-    if (activeTab === 'scorers') {
-      if (bv !== av) return bv - av;
-      return b.assists - a.assists;
-    }
-    if (activeTab === 'assists') {
-      if (bv !== av) return bv - av;
-      return b.goals - a.goals;
-    }
-    return bv - av;
-  });
+    });
 
-  const filtered = sorted.filter(p => {
-    if (activeTab === 'scorers') return p.goals > 0;
-    if (activeTab === 'assists') return p.assists > 0;
-    return p.yellowCards > 0 || p.redCards > 0;
-  });
+    return sorted.filter(p => {
+      if (activeTab === 'scorers') return p.goals > 0;
+      if (activeTab === 'assists') return p.assists > 0;
+      return p.yellowCards > 0 || p.redCards > 0;
+    });
+  }, [stats, activeTab]);
 
   return (
     <div className="space-y-4">
