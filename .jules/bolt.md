@@ -1,3 +1,3 @@
-## 2024-07-02 - Zustand re-render bottleneck
-**Learning:** Components are calling `useWorldCupStore()` without selectors (e.g. `const { a, b } = useWorldCupStore();`), which causes the component to re-render whenever *any* state in the store changes. In an app with a live polling interval (updating `lastPollTime` or `liveMatches`), this triggers massive unnecessary re-renders across heavy components like `GroupTables` and `Calendar`.
-**Action:** Always use granular selectors `useWorldCupStore(state => state.X)` or `useShallow` from `zustand/react/shallow` when subscribing to a Zustand store, especially one with frequently updating data.
+## 2024-07-05 - Avoid returning rapidly updating Zustand state from behavior hooks
+**Learning:** In Next.js/React applications, when a custom hook (like `useLiveScores`) accesses rapidly updating global state (like `lastPollTime`), it forces *every* component that calls the hook to re-render. If a top-level component like `<Home>` calls the hook just to initialize behavior (e.g., polling), the entire app re-renders unnecessarily on every poll.
+**Action:** Decouple state from behavior hooks. Only expose behavior (functions) from the initialization hook, and have specific child components subscribe to the rapidly updating state directly via `useWorldCupStore` and `useShallow`.
