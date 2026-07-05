@@ -71,8 +71,9 @@ export default function Navigation() {
               disabled={isRefreshing}
               className="rounded-md p-1.5 hover:bg-fifa-green/10 transition-colors flex items-center gap-1 text-muted-foreground hover:text-fifa-green"
               title="Atualizar dados agora"
+              aria-label="Atualizar dados agora"
             >
-              <RefreshCw className={cn('h-3.5 w-3.5', isRefreshing && 'animate-spin')} />
+              <RefreshCw className={cn('h-3.5 w-3.5', isRefreshing && 'animate-spin')} aria-hidden="true" />
               <span className="hidden sm:inline text-xs">Atualizar</span>
             </button>
             {/* Dark mode */}
@@ -129,6 +130,7 @@ export default function Navigation() {
               value={timezone}
               onChange={e => setTimezone(e.target.value)}
               className="bg-transparent border-b border-muted-foreground/30 px-1 py-0.5 text-xs focus:outline-none focus:border-fifa-green cursor-pointer"
+              aria-label="Selecionar fuso horário"
             >
               <option value="America/Sao_Paulo">Brasília (UTC-3)</option>
               <option value="UTC">UTC</option>
