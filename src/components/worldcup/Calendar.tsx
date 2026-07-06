@@ -214,17 +214,19 @@ export default function Calendar() {
         <button
           onClick={goPrev}
           disabled={!canGoPrev}
+          aria-label="Dia anterior"
           className="flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium
-            hover:bg-accent disabled:opacity-30 disabled:pointer-events-none transition-colors"
+            hover:bg-accent disabled:opacity-30 disabled:pointer-events-none transition-colors
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           <span className="hidden sm:inline">Anterior</span>
         </button>
 
         <button
           onClick={goToday}
           className={cn(
-            'flex flex-col items-center px-4 py-1.5 rounded-lg transition-colors',
+            'flex flex-col items-center px-4 py-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
             isToday
               ? 'bg-primary/10 text-primary'
               : 'hover:bg-accent'
@@ -241,11 +243,13 @@ export default function Calendar() {
         <button
           onClick={goNext}
           disabled={!canGoNext}
+          aria-label="Próximo dia"
           className="flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium
-            hover:bg-accent disabled:opacity-30 disabled:pointer-events-none transition-colors"
+            hover:bg-accent disabled:opacity-30 disabled:pointer-events-none transition-colors
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
           <span className="hidden sm:inline">Próximo</span>
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
@@ -263,7 +267,7 @@ export default function Calendar() {
               onClick={() => setDateIndex(i)}
               title={formatDate(d, timezone)}
               className={cn(
-                'w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center transition-all',
+                'w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
                 isCurrent
                   ? 'bg-primary text-primary-foreground scale-125 ring-2 ring-primary/30'
                   : isTodayDate
@@ -284,11 +288,12 @@ export default function Calendar() {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-2 items-center p-3 rounded-lg bg-card border">
-        <Filter className="h-4 w-4 text-muted-foreground shrink-0" />
+        <Filter className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
         <select
           value={filterGroup}
           onChange={e => setFilterGroup(e.target.value)}
-          className="bg-background border rounded-md px-2 py-1.5 text-sm"
+          aria-label="Filtrar por grupo"
+          className="bg-background border rounded-md px-2 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
           <option value="">Todos os grupos</option>
           {GROUPS.map(g => (
@@ -298,7 +303,8 @@ export default function Calendar() {
         <select
           value={filterTeam}
           onChange={e => setFilterTeam(e.target.value)}
-          className="bg-background border rounded-md px-2 py-1.5 text-sm max-w-[180px]"
+          aria-label="Filtrar por seleção"
+          className="bg-background border rounded-md px-2 py-1.5 text-sm max-w-[180px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
           <option value="">Todas as seleções</option>
           {allTeams.map(t => (
@@ -308,7 +314,8 @@ export default function Calendar() {
         <select
           value={filterRound}
           onChange={e => setFilterRound(e.target.value)}
-          className="bg-background border rounded-md px-2 py-1.5 text-sm"
+          aria-label="Filtrar por rodada"
+          className="bg-background border rounded-md px-2 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
           <option value="">Todas as rodadas</option>
           <option value="1">1ª Rodada</option>
@@ -364,9 +371,17 @@ export default function Calendar() {
           </div>
         ))}
         {dayMatches.length === 0 && (
-          <div className="text-center py-12">
+          <div className="text-center py-12 flex flex-col items-center">
             <CalendarDays className="h-10 w-10 mx-auto text-muted-foreground/30 mb-2" />
             <p className="text-muted-foreground">Nenhum jogo neste dia com os filtros selecionados.</p>
+            {(filterGroup || filterTeam || filterRound) && (
+              <button
+                onClick={() => { setFilterGroup(''); setFilterTeam(''); setFilterRound(''); }}
+                className="mt-4 px-4 py-2 bg-primary/10 text-primary rounded-lg text-sm font-semibold hover:bg-primary/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+              >
+                Limpar filtros
+              </button>
+            )}
           </div>
         )}
       </div>
