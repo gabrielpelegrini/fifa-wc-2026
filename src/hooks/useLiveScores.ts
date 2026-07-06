@@ -51,9 +51,12 @@ export function useLiveScores() {
   const updateKnockoutLive = useWorldCupStore(s => s.updateKnockoutLive);
   const setLastPollTime = useWorldCupStore(s => s.setLastPollTime);
   const setLiveMatches = useWorldCupStore(s => s.setLiveMatches);
-  const lastPollTime = useWorldCupStore(s => s.lastPollTime);
-  const isRefreshing = useWorldCupStore(s => s.isRefreshing);
 
+  // ⚡ Bolt Optimization: `lastPollTime` and `isRefreshing` have been removed from this hook's
+  // return object and subscriptions to prevent global re-renders. Since this hook is called in `page.tsx`,
+  // subscribing to frequently updating state here caused the entire app tree to re-render.
+  // Now, only components that actually display these values (like `LiveTab.tsx`) subscribe to them.
+  // Impact: Prevents full app re-renders every 30 seconds during fast polling mode.
   const poll = useCallback(async () => {
     // Mutex lock — skip if a poll is already in flight
     if (pollingLock.current) return;
@@ -149,5 +152,5 @@ export function useLiveScores() {
     setFastMode(prev => !prev);
   }, []);
 
-  return { poll, lastPollTime, fastMode, toggleFastMode, isRefreshing };
+  return { poll, fastMode, toggleFastMode };
 }
