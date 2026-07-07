@@ -69,20 +69,21 @@ export default function Navigation() {
             <button
               onClick={() => refreshNow()}
               disabled={isRefreshing}
-              className="rounded-md p-1.5 hover:bg-fifa-green/10 transition-colors flex items-center gap-1 text-muted-foreground hover:text-fifa-green"
+              className="rounded-md p-1.5 hover:bg-fifa-green/10 transition-colors flex items-center gap-1 text-muted-foreground hover:text-fifa-green focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               title="Atualizar dados agora"
+              aria-label="Atualizar dados agora"
             >
-              <RefreshCw className={cn('h-3.5 w-3.5', isRefreshing && 'animate-spin')} />
+              <RefreshCw aria-hidden="true" className={cn('h-3.5 w-3.5', isRefreshing && 'animate-spin')} />
               <span className="hidden sm:inline text-xs">Atualizar</span>
             </button>
             {/* Dark mode */}
             <button
               onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-              className="rounded-md p-1.5 hover:bg-fifa-gold/10 transition-colors text-muted-foreground hover:text-fifa-gold"
+              className="rounded-md p-1.5 hover:bg-fifa-gold/10 transition-colors text-muted-foreground hover:text-fifa-gold focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               aria-label="Alternar tema"
             >
-              <Sun className="h-3.5 w-3.5 dark:hidden" />
-              <Moon className="h-3.5 w-3.5 hidden dark:block" />
+              <Sun aria-hidden="true" className="h-3.5 w-3.5 dark:hidden" />
+              <Moon aria-hidden="true" className="h-3.5 w-3.5 hidden dark:block" />
             </button>
           </div>
         </div>
