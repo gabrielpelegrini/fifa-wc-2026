@@ -83,7 +83,9 @@ export default function LiveTab() {
     refreshNow: state.refreshNow,
     lastError: state.lastError,
   })));
-  const { poll, lastPollTime, fastMode, toggleFastMode, isRefreshing } = useLiveScores();
+  const lastPollTime = useWorldCupStore(s => s.lastPollTime);
+  const isRefreshing = useWorldCupStore(s => s.isRefreshing);
+  const { fastMode, toggleFastMode } = useLiveScores();
   const [initialLoading, setInitialLoading] = useState(true);
   const share = useShareResult();
 

@@ -47,19 +47,24 @@ export function useLiveScores() {
   const pollingLock = useRef(false); // Mutex: prevent overlapping polls
   const [fastMode, setFastMode] = useState(false);
 
-  const bulkUpdateFromESPN = useWorldCupStore(s => s.bulkUpdateFromESPN);
-  const updateKnockoutLive = useWorldCupStore(s => s.updateKnockoutLive);
-  const setLastPollTime = useWorldCupStore(s => s.setLastPollTime);
-  const setLiveMatches = useWorldCupStore(s => s.setLiveMatches);
-  const lastPollTime = useWorldCupStore(s => s.lastPollTime);
-  const isRefreshing = useWorldCupStore(s => s.isRefreshing);
-
+  // ⚡ Bolt Optimization: Removed state subscriptions from this hook.
+  // By using useWorldCupStore.getState() inside the poll function,
+  // we prevent top-level components (like page.tsx) that use this hook
+  // from re-rendering every time lastPollTime or isRefreshing updates.
+  // Components that actually need these values should subscribe to them directly.
   const poll = useCallback(async () => {
     // Mutex lock — skip if a poll is already in flight
     if (pollingLock.current) return;
     pollingLock.current = true;
 
     try {
+      const {
+        bulkUpdateFromESPN,
+        updateKnockoutLive,
+        setLastPollTime,
+        setLiveMatches
+      } = useWorldCupStore.getState();
+
       const url = `/api/live-scores`;
       const res = await fetch(url);
       if (!res.ok) return;
@@ -105,7 +110,7 @@ export function useLiveScores() {
     } finally {
       pollingLock.current = false;
     }
-  }, [bulkUpdateFromESPN, updateKnockoutLive, setLastPollTime]);
+  }, []);
 
   // Restart interval when fastMode changes
   useEffect(() => {
@@ -149,5 +154,5 @@ export function useLiveScores() {
     setFastMode(prev => !prev);
   }, []);
 
-  return { poll, lastPollTime, fastMode, toggleFastMode, isRefreshing };
+  return { poll, fastMode, toggleFastMode };
 }
