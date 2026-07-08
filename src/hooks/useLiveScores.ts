@@ -47,13 +47,6 @@ export function useLiveScores() {
   const pollingLock = useRef(false); // Mutex: prevent overlapping polls
   const [fastMode, setFastMode] = useState(false);
 
-  const bulkUpdateFromESPN = useWorldCupStore(s => s.bulkUpdateFromESPN);
-  const updateKnockoutLive = useWorldCupStore(s => s.updateKnockoutLive);
-  const setLastPollTime = useWorldCupStore(s => s.setLastPollTime);
-  const setLiveMatches = useWorldCupStore(s => s.setLiveMatches);
-  const lastPollTime = useWorldCupStore(s => s.lastPollTime);
-  const isRefreshing = useWorldCupStore(s => s.isRefreshing);
-
   const poll = useCallback(async () => {
     // Mutex lock — skip if a poll is already in flight
     if (pollingLock.current) return;
@@ -78,16 +71,18 @@ export function useLiveScores() {
         return;
       }
 
+      const state = useWorldCupStore.getState();
+
       if (data.scores && Object.keys(data.scores).length > 0) {
-        bulkUpdateFromESPN(data.scores);
+        state.bulkUpdateFromESPN(data.scores);
       }
 
       if (data.knockoutEvents && data.knockoutEvents.length > 0) {
-        updateKnockoutLive(data.knockoutEvents);
+        state.updateKnockoutLive(data.knockoutEvents);
       }
 
       // Clean liveMatches: remove entries for matches no longer live
-      const currentLive = useWorldCupStore.getState().liveMatches;
+      const currentLive = state.liveMatches;
       const newLive: Record<string, number> = {};
       for (const [matchId, minute] of Object.entries(currentLive)) {
         const score = data.scores?.[matchId];
@@ -96,16 +91,16 @@ export function useLiveScores() {
         }
       }
       if (Object.keys(newLive).length !== Object.keys(currentLive).length) {
-        setLiveMatches(newLive);
+        state.setLiveMatches(newLive);
       }
 
-      setLastPollTime(new Date().toISOString());
+      state.setLastPollTime(new Date().toISOString());
     } catch {
       // Silently fail - polling will retry
     } finally {
       pollingLock.current = false;
     }
-  }, [bulkUpdateFromESPN, updateKnockoutLive, setLastPollTime]);
+  }, []);
 
   // Restart interval when fastMode changes
   useEffect(() => {
@@ -149,5 +144,9 @@ export function useLiveScores() {
     setFastMode(prev => !prev);
   }, []);
 
-  return { poll, lastPollTime, fastMode, toggleFastMode, isRefreshing };
+  // ⚡ Bolt Optimization: Removing zustand subscriptions from this hook
+  // ensures top-level components using this hook (like Home) don't re-render
+  // on every interval tick. Consumers that need lastPollTime/isRefreshing
+  // should subscribe to them directly via useWorldCupStore(useShallow(...)).
+  return { poll, fastMode, toggleFastMode };
 }

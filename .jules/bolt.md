@@ -1,3 +1,6 @@
 ## 2024-07-02 - Zustand re-render bottleneck
 **Learning:** Components are calling `useWorldCupStore()` without selectors (e.g. `const { a, b } = useWorldCupStore();`), which causes the component to re-render whenever *any* state in the store changes. In an app with a live polling interval (updating `lastPollTime` or `liveMatches`), this triggers massive unnecessary re-renders across heavy components like `GroupTables` and `Calendar`.
 **Action:** Always use granular selectors `useWorldCupStore(state => state.X)` or `useShallow` from `zustand/react/shallow` when subscribing to a Zustand store, especially one with frequently updating data.
+## 2024-07-08 - Imperative reads and state immutability in Zustand
+**Learning:** When removing subscriptions from a custom hook and replacing them with imperative `store.getState()` calls, be cautious about reading state *before* an asynchronous operation (like `fetch`). Zustand state is immutable, so reading `state.X` before an `await` and using it afterward means computing against stale data if `state.X` updated while the request was in-flight.
+**Action:** When doing imperative state reads in async functions, always call `store.getState()` at the exact moment the data is needed, typically *after* all `await` operations have resolved.
