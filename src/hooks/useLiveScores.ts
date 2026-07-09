@@ -47,12 +47,10 @@ export function useLiveScores() {
   const pollingLock = useRef(false); // Mutex: prevent overlapping polls
   const [fastMode, setFastMode] = useState(false);
 
-  const bulkUpdateFromESPN = useWorldCupStore(s => s.bulkUpdateFromESPN);
-  const updateKnockoutLive = useWorldCupStore(s => s.updateKnockoutLive);
-  const setLastPollTime = useWorldCupStore(s => s.setLastPollTime);
-  const setLiveMatches = useWorldCupStore(s => s.setLiveMatches);
-  const lastPollTime = useWorldCupStore(s => s.lastPollTime);
-  const isRefreshing = useWorldCupStore(s => s.isRefreshing);
+  // ⚡ Bolt Optimization: Removed global state subscriptions from this behavior hook.
+  // This prevents unnecessary re-renders in components (like the top-level Home)
+  // when fast-updating properties like lastPollTime change. Components that need
+  // this data should subscribe directly using useShallow.
 
   const poll = useCallback(async () => {
     // Mutex lock — skip if a poll is already in flight
@@ -78,16 +76,18 @@ export function useLiveScores() {
         return;
       }
 
+      const store = useWorldCupStore.getState();
+
       if (data.scores && Object.keys(data.scores).length > 0) {
-        bulkUpdateFromESPN(data.scores);
+        store.bulkUpdateFromESPN(data.scores);
       }
 
       if (data.knockoutEvents && data.knockoutEvents.length > 0) {
-        updateKnockoutLive(data.knockoutEvents);
+        store.updateKnockoutLive(data.knockoutEvents);
       }
 
       // Clean liveMatches: remove entries for matches no longer live
-      const currentLive = useWorldCupStore.getState().liveMatches;
+      const currentLive = store.liveMatches;
       const newLive: Record<string, number> = {};
       for (const [matchId, minute] of Object.entries(currentLive)) {
         const score = data.scores?.[matchId];
@@ -96,16 +96,16 @@ export function useLiveScores() {
         }
       }
       if (Object.keys(newLive).length !== Object.keys(currentLive).length) {
-        setLiveMatches(newLive);
+        store.setLiveMatches(newLive);
       }
 
-      setLastPollTime(new Date().toISOString());
+      store.setLastPollTime(new Date().toISOString());
     } catch {
       // Silently fail - polling will retry
     } finally {
       pollingLock.current = false;
     }
-  }, [bulkUpdateFromESPN, updateKnockoutLive, setLastPollTime]);
+  }, []);
 
   // Restart interval when fastMode changes
   useEffect(() => {
@@ -149,5 +149,5 @@ export function useLiveScores() {
     setFastMode(prev => !prev);
   }, []);
 
-  return { poll, lastPollTime, fastMode, toggleFastMode, isRefreshing };
+  return { poll, fastMode, toggleFastMode };
 }
