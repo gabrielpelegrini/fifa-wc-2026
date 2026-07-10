@@ -47,17 +47,18 @@ export function useLiveScores() {
   const pollingLock = useRef(false); // Mutex: prevent overlapping polls
   const [fastMode, setFastMode] = useState(false);
 
-  const bulkUpdateFromESPN = useWorldCupStore(s => s.bulkUpdateFromESPN);
-  const updateKnockoutLive = useWorldCupStore(s => s.updateKnockoutLive);
-  const setLastPollTime = useWorldCupStore(s => s.setLastPollTime);
-  const setLiveMatches = useWorldCupStore(s => s.setLiveMatches);
-  const lastPollTime = useWorldCupStore(s => s.lastPollTime);
-  const isRefreshing = useWorldCupStore(s => s.isRefreshing);
-
   const poll = useCallback(async () => {
     // Mutex lock — skip if a poll is already in flight
     if (pollingLock.current) return;
     pollingLock.current = true;
+
+    // Get actions dynamically to avoid subscribing to state
+    const {
+      bulkUpdateFromESPN,
+      updateKnockoutLive,
+      setLastPollTime,
+      setLiveMatches
+    } = useWorldCupStore.getState();
 
     try {
       const url = `/api/live-scores`;
@@ -105,7 +106,7 @@ export function useLiveScores() {
     } finally {
       pollingLock.current = false;
     }
-  }, [bulkUpdateFromESPN, updateKnockoutLive, setLastPollTime]);
+  }, []);
 
   // Restart interval when fastMode changes
   useEffect(() => {
@@ -149,5 +150,5 @@ export function useLiveScores() {
     setFastMode(prev => !prev);
   }, []);
 
-  return { poll, lastPollTime, fastMode, toggleFastMode, isRefreshing };
+  return { poll, fastMode, toggleFastMode };
 }
