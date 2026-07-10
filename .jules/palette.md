@@ -1,0 +1,3 @@
+## 2024-11-21 - Responsive Hidden Text Accessibility
+**Learning:** Found multiple instances where text was visually hidden on small screens (using `hidden sm:inline`) but the containing interactive element (like a `<button>`) lacked an `aria-label`. This makes the button inaccessible to screen readers on mobile devices when the text is removed from the DOM.
+**Action:** Always add an `aria-label` (or `sr-only` text) to interactive elements that rely on text that might be hidden responsively, and add `aria-hidden="true"` to accompanying decorative icons to prevent redundant screen reader announcements.
