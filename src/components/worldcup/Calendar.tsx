@@ -214,10 +214,11 @@ export default function Calendar() {
         <button
           onClick={goPrev}
           disabled={!canGoPrev}
+          aria-label="Dia anterior"
           className="flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium
             hover:bg-accent disabled:opacity-30 disabled:pointer-events-none transition-colors"
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           <span className="hidden sm:inline">Anterior</span>
         </button>
 
@@ -241,11 +242,12 @@ export default function Calendar() {
         <button
           onClick={goNext}
           disabled={!canGoNext}
+          aria-label="Próximo dia"
           className="flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium
             hover:bg-accent disabled:opacity-30 disabled:pointer-events-none transition-colors"
         >
           <span className="hidden sm:inline">Próximo</span>
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 

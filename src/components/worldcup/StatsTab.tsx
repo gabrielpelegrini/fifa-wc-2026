@@ -51,6 +51,7 @@ export default function StatsTab() {
     }
   }, []);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { fetchStats(); }, [fetchStats]);
 
   const tabConfig = SUBTABS.find(t => t.id === activeTab)!;
@@ -108,6 +109,7 @@ export default function StatsTab() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
+                aria-label={tab.label}
                 className={cn(
                   'flex-1 flex items-center justify-center gap-2 py-3 text-sm font-semibold transition-all border-b-2',
                   activeTab === tab.id
@@ -115,7 +117,7 @@ export default function StatsTab() {
                     : 'border-transparent text-muted-foreground hover:text-foreground'
                 )}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-4 h-4" aria-hidden="true" />
                 <span className="hidden sm:inline">{tab.label}</span>
               </button>
             );
