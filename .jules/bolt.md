@@ -1,3 +1,6 @@
 ## 2024-07-02 - Zustand re-render bottleneck
 **Learning:** Components are calling `useWorldCupStore()` without selectors (e.g. `const { a, b } = useWorldCupStore();`), which causes the component to re-render whenever *any* state in the store changes. In an app with a live polling interval (updating `lastPollTime` or `liveMatches`), this triggers massive unnecessary re-renders across heavy components like `GroupTables` and `Calendar`.
 **Action:** Always use granular selectors `useWorldCupStore(state => state.X)` or `useShallow` from `zustand/react/shallow` when subscribing to a Zustand store, especially one with frequently updating data.
+## 2026-07-11 - Decoupling Zustand state from behavior hooks
+**Learning:** If a custom hook (like `useLiveScores`) returns state variables from a Zustand store, any component using that hook will re-render whenever those state variables change. This is problematic if the hook is used in a top-level component just to initialize behavior (like polling), as it causes massive unnecessary re-renders across the entire app.
+**Action:** Decouple Zustand state from behavior hooks. Inside the hook, use `useWorldCupStore.getState()` for callbacks if needed, or only destructure the specific state properties in the child components that actually need them via `useShallow`.

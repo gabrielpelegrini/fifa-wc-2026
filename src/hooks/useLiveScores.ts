@@ -51,8 +51,10 @@ export function useLiveScores() {
   const updateKnockoutLive = useWorldCupStore(s => s.updateKnockoutLive);
   const setLastPollTime = useWorldCupStore(s => s.setLastPollTime);
   const setLiveMatches = useWorldCupStore(s => s.setLiveMatches);
-  const lastPollTime = useWorldCupStore(s => s.lastPollTime);
-  const isRefreshing = useWorldCupStore(s => s.isRefreshing);
+
+  // ⚡ Bolt Optimization: Use useWorldCupStore.getState() instead of subscribing
+  // to avoid causing consumer components to re-render when these values change.
+  // The hook shouldn't cause re-renders just because polling is active.
 
   const poll = useCallback(async () => {
     // Mutex lock — skip if a poll is already in flight
@@ -149,5 +151,5 @@ export function useLiveScores() {
     setFastMode(prev => !prev);
   }, []);
 
-  return { poll, lastPollTime, fastMode, toggleFastMode, isRefreshing };
+  return { poll, fastMode, toggleFastMode };
 }
