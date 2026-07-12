@@ -75,6 +75,8 @@ export default function LiveTab() {
     rawKnockoutEvents,
     refreshNow,
     lastError,
+    lastPollTime,
+    isRefreshing,
   } = useWorldCupStore(useShallow(state => ({
     matches: state.matches,
     timezone: state.timezone,
@@ -82,8 +84,10 @@ export default function LiveTab() {
     rawKnockoutEvents: state.rawKnockoutEvents,
     refreshNow: state.refreshNow,
     lastError: state.lastError,
+    lastPollTime: state.lastPollTime,
+    isRefreshing: state.isRefreshing,
   })));
-  const { poll, lastPollTime, fastMode, toggleFastMode, isRefreshing } = useLiveScores();
+  const { fastMode, toggleFastMode } = useLiveScores();
   const [initialLoading, setInitialLoading] = useState(true);
   const share = useShareResult();
 
