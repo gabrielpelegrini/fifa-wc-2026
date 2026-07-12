@@ -71,8 +71,9 @@ export default function Navigation() {
               disabled={isRefreshing}
               className="rounded-md p-1.5 hover:bg-fifa-green/10 transition-colors flex items-center gap-1 text-muted-foreground hover:text-fifa-green"
               title="Atualizar dados agora"
+              aria-label="Atualizar dados agora"
             >
-              <RefreshCw className={cn('h-3.5 w-3.5', isRefreshing && 'animate-spin')} />
+              <RefreshCw className={cn('h-3.5 w-3.5', isRefreshing && 'animate-spin')} aria-hidden="true" />
               <span className="hidden sm:inline text-xs">Atualizar</span>
             </button>
             {/* Dark mode */}
