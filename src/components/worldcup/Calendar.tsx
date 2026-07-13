@@ -214,6 +214,7 @@ export default function Calendar() {
         <button
           onClick={goPrev}
           disabled={!canGoPrev}
+          aria-label="Dia anterior"
           className="flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium
             hover:bg-accent disabled:opacity-30 disabled:pointer-events-none transition-colors"
         >
@@ -223,6 +224,7 @@ export default function Calendar() {
 
         <button
           onClick={goToday}
+          aria-label="Ir para o dia atual"
           className={cn(
             'flex flex-col items-center px-4 py-1.5 rounded-lg transition-colors',
             isToday
@@ -241,6 +243,7 @@ export default function Calendar() {
         <button
           onClick={goNext}
           disabled={!canGoNext}
+          aria-label="Próximo dia"
           className="flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium
             hover:bg-accent disabled:opacity-30 disabled:pointer-events-none transition-colors"
         >
@@ -262,6 +265,7 @@ export default function Calendar() {
               key={d}
               onClick={() => setDateIndex(i)}
               title={formatDate(d, timezone)}
+              aria-label={`Ir para o dia ${formatDate(d, timezone)}`}
               className={cn(
                 'w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center transition-all',
                 isCurrent
