@@ -71,8 +71,9 @@ export default function Navigation() {
               disabled={isRefreshing}
               className="rounded-md p-1.5 hover:bg-fifa-green/10 transition-colors flex items-center gap-1 text-muted-foreground hover:text-fifa-green"
               title="Atualizar dados agora"
+              aria-label="Atualizar dados agora"
             >
-              <RefreshCw className={cn('h-3.5 w-3.5', isRefreshing && 'animate-spin')} />
+              <RefreshCw aria-hidden="true" className={cn('h-3.5 w-3.5', isRefreshing && 'animate-spin')} />
               <span className="hidden sm:inline text-xs">Atualizar</span>
             </button>
             {/* Dark mode */}
@@ -81,8 +82,8 @@ export default function Navigation() {
               className="rounded-md p-1.5 hover:bg-fifa-gold/10 transition-colors text-muted-foreground hover:text-fifa-gold"
               aria-label="Alternar tema"
             >
-              <Sun className="h-3.5 w-3.5 dark:hidden" />
-              <Moon className="h-3.5 w-3.5 hidden dark:block" />
+              <Sun aria-hidden="true" className="h-3.5 w-3.5 dark:hidden" />
+              <Moon aria-hidden="true" className="h-3.5 w-3.5 hidden dark:block" />
             </button>
           </div>
         </div>
@@ -110,10 +111,10 @@ export default function Navigation() {
                 {showBadge ? (
                   <span className="relative flex h-3.5 w-3.5 sm:h-4 sm:w-4">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                    <Icon className="relative h-3.5 w-3.5 sm:h-4 sm:w-4 text-red-400" />
+                    <Icon aria-hidden="true" className="relative h-3.5 w-3.5 sm:h-4 sm:w-4 text-red-400" />
                   </span>
                 ) : (
-                  <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                  <Icon aria-hidden="true" className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 )}
                 {tab.label}
               </button>
@@ -124,8 +125,9 @@ export default function Navigation() {
         {/* Timezone + last poll */}
         <div className="flex items-center justify-between py-1.5 text-xs text-muted-foreground border-b border-fifa-green/10">
           <div className="flex items-center gap-2">
-            <span>Fuso:</span>
+            <label htmlFor="timezone-select">Fuso:</label>
             <select
+              id="timezone-select"
               value={timezone}
               onChange={e => setTimezone(e.target.value)}
               className="bg-transparent border-b border-muted-foreground/30 px-1 py-0.5 text-xs focus:outline-none focus:border-fifa-green cursor-pointer"
