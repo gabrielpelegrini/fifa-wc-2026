@@ -51,7 +51,10 @@ export default function StatsTab() {
     }
   }, []);
 
-  useEffect(() => { fetchStats(); }, [fetchStats]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchStats();
+  }, [fetchStats]);
 
   const tabConfig = SUBTABS.find(t => t.id === activeTab)!;
 
