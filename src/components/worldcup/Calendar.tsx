@@ -216,8 +216,9 @@ export default function Calendar() {
           disabled={!canGoPrev}
           className="flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium
             hover:bg-accent disabled:opacity-30 disabled:pointer-events-none transition-colors"
+          aria-label="Dia anterior"
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           <span className="hidden sm:inline">Anterior</span>
         </button>
 
@@ -243,9 +244,10 @@ export default function Calendar() {
           disabled={!canGoNext}
           className="flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium
             hover:bg-accent disabled:opacity-30 disabled:pointer-events-none transition-colors"
+          aria-label="Próximo dia"
         >
           <span className="hidden sm:inline">Próximo</span>
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
@@ -284,11 +286,12 @@ export default function Calendar() {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-2 items-center p-3 rounded-lg bg-card border">
-        <Filter className="h-4 w-4 text-muted-foreground shrink-0" />
+        <Filter className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
         <select
           value={filterGroup}
           onChange={e => setFilterGroup(e.target.value)}
           className="bg-background border rounded-md px-2 py-1.5 text-sm"
+          aria-label="Filtrar por grupo"
         >
           <option value="">Todos os grupos</option>
           {GROUPS.map(g => (
@@ -299,6 +302,7 @@ export default function Calendar() {
           value={filterTeam}
           onChange={e => setFilterTeam(e.target.value)}
           className="bg-background border rounded-md px-2 py-1.5 text-sm max-w-[180px]"
+          aria-label="Filtrar por seleção"
         >
           <option value="">Todas as seleções</option>
           {allTeams.map(t => (
@@ -309,6 +313,7 @@ export default function Calendar() {
           value={filterRound}
           onChange={e => setFilterRound(e.target.value)}
           className="bg-background border rounded-md px-2 py-1.5 text-sm"
+          aria-label="Filtrar por rodada"
         >
           <option value="">Todas as rodadas</option>
           <option value="1">1ª Rodada</option>
