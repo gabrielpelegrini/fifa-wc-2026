@@ -51,8 +51,6 @@ export function useLiveScores() {
   const updateKnockoutLive = useWorldCupStore(s => s.updateKnockoutLive);
   const setLastPollTime = useWorldCupStore(s => s.setLastPollTime);
   const setLiveMatches = useWorldCupStore(s => s.setLiveMatches);
-  const lastPollTime = useWorldCupStore(s => s.lastPollTime);
-  const isRefreshing = useWorldCupStore(s => s.isRefreshing);
 
   const poll = useCallback(async () => {
     // Mutex lock — skip if a poll is already in flight
@@ -149,5 +147,5 @@ export function useLiveScores() {
     setFastMode(prev => !prev);
   }, []);
 
-  return { poll, lastPollTime, fastMode, toggleFastMode, isRefreshing };
+  return { poll, fastMode, toggleFastMode };
 }
