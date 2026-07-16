@@ -114,8 +114,9 @@ export default function StatsTab() {
                     ? 'border-fifa-gold text-fifa-gold'
                     : 'border-transparent text-muted-foreground hover:text-foreground'
                 )}
+                aria-label={tab.label}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-4 h-4" aria-hidden="true" />
                 <span className="hidden sm:inline">{tab.label}</span>
               </button>
             );
